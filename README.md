@@ -78,3 +78,13 @@ python -m pip install -r requirements.txt
 ```bash
 python -m unittest tests.test_tools -v
 ```
+
+## 任务 03：Career Agent 最小 Agent Loop
+
+目标：复用 SDK 请求与本地工具执行函数，允许模型根据上一轮工具结果发起下一轮工具调用，直到生成最终回复或达到轮数上限。
+
+- `agentsprint/career_tools.py`：演示岗位要求查询及技能差距比较（固定演示数据，不是真实招聘信息）。
+- `agentsprint/agent_loop.py`：待实现 `run_agent(client, model, messages, max_rounds=5)`，每轮调用模型；无工具调用时保存并返回最终助手回复，否则执行并追加结果。最后一次允许的模型请求若仍要求工具，抛出 `RuntimeError`，不执行无法回传的工具调用。
+- `python -m unittest tests.test_agent_loop -v`：验证直接回答、连续两次求职工具调用、轮数上限。模拟测试不产生 API 费用。
+
+原生循环验收后，将尽快转向 LangChain / LangGraph，使后续任务直接服务 Career Agent 功能。

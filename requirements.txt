@@ -1,2 +1,2 @@
-# Task 02: OpenAI Python SDK (version already verified importable in all-in-rag).
+# 任务 02：OpenAI Python SDK（已验证该版本可正常导入）。
 openai==1.109.1

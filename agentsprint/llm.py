@@ -1,4 +1,4 @@
-"""Minimal LLM client (Task 01)."""
+"""任务 01：最小 LLM 客户端。"""
 
 import json
 import os
@@ -6,7 +6,7 @@ import urllib.request
 
 
 def call_llm(messages: list[dict[str, str]]) -> str:
-    """Send messages to an LLM and return the assistant's text."""
+    """向大模型发送消息，并返回助手回复的文本。"""
     api_key = os.getenv("LLM_API_KEY")
     base_url = os.getenv("LLM_BASE_URL")
     model = os.getenv("LLM_MODEL")

@@ -8,8 +8,7 @@ class ToolDescriptionTests(unittest.TestCase):
         self.assertEqual(add(3, 7), 10)
 
     def test_add_schema(self):
-        self.assertEqual(len(TOOLS), 1)
-        tool = TOOLS[0]
+        tool = next(t for t in TOOLS if t["function"]["name"] == "add")
         self.assertEqual(tool["type"], "function")
         function = tool["function"]
         self.assertEqual(function["name"], "add")
@@ -29,3 +28,8 @@ class ToolExecutionTests(unittest.TestCase):
     def test_reject_unknown_tool(self):
         with self.assertRaises(ValueError):
             execute_tool("unknown", '{}')
+
+    def test_career_tools(self):
+        requirements = execute_tool("get_demo_job_requirements", '{"job_id":"demo-agent-intern"}')
+        self.assertEqual(requirements, "Python, RAG, FastAPI")
+        self.assertEqual(execute_tool("find_skill_gaps", '{"required_skills":"Python, RAG, FastAPI","candidate_skills":"Python"}'), "RAG, FastAPI")

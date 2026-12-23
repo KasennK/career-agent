@@ -1,14 +1,16 @@
-"""Task 02: local tools and their descriptions exposed to the model."""
+"""任务 02：本地工具及提供给模型的工具描述。"""
 
 import json
+
+from agentsprint.career_tools import CAREER_TOOLS, CAREER_TOOL_REGISTRY
 
 
 def add(a: int, b: int) -> int:
     return a + b
 
 
-# Step 1: describe add using the Chat Completions function-tool schema.
-# TODO: fill this list with the tool description yourself.
+# 使用 Chat Completions 的工具描述格式定义 add。
+# 工具描述列表，供大模型选择工具。
 TOOLS = [{
     "type": "function",
     "function": {
@@ -26,13 +28,14 @@ TOOLS = [{
 }]
 
 
-# The registry maps model-visible names to actual local Python functions.
-TOOL_REGISTRY = {"add": add}
+# 工具注册表：将模型识别的工具名称映射到实际的本地 Python 函数。
+TOOLS.extend(CAREER_TOOLS)
+TOOL_REGISTRY = {"add": add, **CAREER_TOOL_REGISTRY}
 
 
-def execute_tool(name: str, arguments: str) -> int:
-    """Execute a registered tool using the JSON arguments from the model."""
-    # TODO: reject unknown names with ValueError; parse arguments and call the tool.
+def execute_tool(name: str, arguments: str) -> int | str:
+    """解析模型提供的 JSON 参数，并执行已注册的工具。"""
+    # 拒绝未注册的工具，解析参数并调用对应函数。
     if name not in TOOL_REGISTRY:
         raise ValueError(f"Unknown tool name: {name}")
     args = json.loads(arguments)

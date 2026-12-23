@@ -1,4 +1,4 @@
-"""Live demo: one tool-selection and result-return round, not an agent loop."""
+"""真实 API 演示：一次工具选择、执行与结果回传，不包含 Agent Loop。"""
 
 import os
 from openai import OpenAI

@@ -1,4 +1,4 @@
-"""Live demo: inspect one model tool-selection response, without executing tools."""
+"""真实 API 演示：查看一次模型工具选择结果，不执行工具。"""
 
 import os
 from openai import OpenAI

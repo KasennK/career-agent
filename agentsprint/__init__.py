@@ -1,1 +1,1 @@
-"""AgentSprint: a learning-oriented native Python agent."""
+"""AgentSprint：面向学习的原生 Python Agent。"""
