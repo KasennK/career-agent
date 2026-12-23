@@ -1,7 +1,4 @@
-# career-agent
-AI-powered career assistant based on Agent and RAG.
-
-## 当前开发阶段：AgentSprint
+# AgentSprint
 
 原生 Python Agent 开发练习，面向 Agent 开发实习。Task 01 使用标准库验证 HTTP 底层机制；Task 02 起使用 OpenAI Python SDK，不依赖 LangChain 或 LangGraph。
 
@@ -10,9 +7,8 @@ AI-powered career assistant based on Agent and RAG.
 Python 3.13，使用项目独立 `.venv`。第一阶段任务 01 仅依赖 Python 标准库。
 
 ```bash
-python3 -m venv .venv
+cd "/Users/haku/intership preparation/AgentSprint"
 source .venv/bin/activate
-python -m pip install -r requirements.txt
 python --version
 python -m unittest discover -v
 ```
@@ -82,16 +78,3 @@ python -m pip install -r requirements.txt
 ```bash
 python -m unittest tests.test_tools -v
 ```
-
-### 真实工具调用演示
-
-在仓库根目录复制 `.env.example` 至 `.env`，配置支持 Tool Calling 的兼容模型服务，再执行：
-
-```bash
-set -a
-source .env
-set +a
-python -m labs.demo_tool_roundtrip
-```
-
-演示完成一次工具选择、本地执行和结果回传；实际 API 调用可能产生费用。当前尚未实现完整 Agent Loop 或 RAG。
