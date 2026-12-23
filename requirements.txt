@@ -1,0 +1,2 @@
+# Task 02: OpenAI Python SDK (version already verified importable in all-in-rag).
+openai==1.109.1
