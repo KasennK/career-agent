@@ -1,6 +1,6 @@
 # AgentSprint
 
-原生 Python Agent 开发练习，面向 Agent 开发实习。Task 01 使用标准库验证 HTTP 底层机制；Task 02 起使用 OpenAI Python SDK，不依赖 LangChain 或 LangGraph。
+原生 Python Agent 开发练习，面向 Agent 开发实习。Task 01 使用标准库验证 HTTP 底层机制；Task 02–03 使用 OpenAI Python SDK 实现原生工具调用与循环；Task 04 起采用 LangChain 与 LangGraph，保留原生实现为学习参考。
 
 ## 环境
 
@@ -13,15 +13,15 @@ python --version
 python -m unittest discover -v
 ```
 
-测试使用模拟 HTTP 响应，不需要真实 API Key，不会产生 API 费用。任务未实现时，测试预期失败。
+测试使用模拟 HTTP 或模型响应，不需要真实 API Key，不会产生 API 费用。任务未实现时，测试预期失败。
 
 ## 开发路线（一次只做一个任务）
 
 1. LLM API Client：发出请求、解析回复。
 2. Tool Calling：描述工具、执行模型选择的工具。
 3. Agent Loop：重复执行模型与工具直到结束。
-4. Context Management：维护多轮消息历史与上下文。
-5. 集成验证、错误处理与项目说明。
+4. 框架版 Career Agent：使用 LangChain 组件及 LangGraph 运行时。
+5. 按求职功能需要扩展状态管理、RAG、持久化和服务接口。
 
 ## 任务 01：实现最小 LLM API Client
 
@@ -88,3 +88,13 @@ python -m unittest tests.test_tools -v
 - `python -m unittest tests.test_agent_loop -v`：验证直接回答、连续两次求职工具调用、轮数上限。模拟测试不产生 API 费用。
 
 原生循环验收后，将尽快转向 LangChain / LangGraph，使后续任务直接服务 Career Agent 功能。
+
+## 任务 04：框架版 Career Agent
+
+采用 LangChain v1 `create_agent`（内部使用 LangGraph），不再重复实现原生循环。仅在需要自定义流程时引入 `StateGraph`。保留原来的 `career_tools.py`、`agent_loop.py` 等文件。
+
+- 安装：`python -m pip install -r requirements.txt`，继续使用项目 `.venv`。模型适配器为 `ChatDeepSeek`，复用原有 `LLM_MODEL`、`LLM_API_KEY`、`LLM_BASE_URL`。
+- 当前练习：填写 `agentsprint/framework_agent.py` 的 `build_career_agent(model)`；输入为模型组件，输出为已编译、可 `invoke` 的 Agent。复用两项现有求职函数作为工具，通过系统提示词说明其职责及演示数据限制。无需重复编写 JSON Schema 或工具循环。
+- 模拟验收：`python -m unittest tests.test_framework_agent -v`。随后执行全量测试。
+- 真实演示（需加载 `.env`，会实际请求模型）：`python -m labs.demo_framework_agent`。框架执行步数由 `recursion_limit` 限制，不等同于原生模型请求轮数。
+- 官方资料：[Agents](https://docs.langchain.com/oss/python/langchain/agents)、[LangGraph v1](https://docs.langchain.com/oss/python/releases/langgraph-v1)、[ChatDeepSeek](https://docs.langchain.com/oss/python/integrations/chat/deepseek)。

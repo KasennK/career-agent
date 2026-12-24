@@ -1,2 +1,5 @@
-# 任务 02：OpenAI Python SDK（已验证该版本可正常导入）。
-openai==1.109.1
+# 原生 SDK 与框架版 Agent 共用的已安装版本。
+openai==3.76.1
+langchain==1.7.1
+langchain-deepseek==1.2.1
+langgraph==1.3.6
