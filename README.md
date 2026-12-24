@@ -109,3 +109,9 @@ python -m unittest tests.test_tools -v
 - 实现 `agentsprint/knowledge.py` 的 `load_documents(path)`，支持字符串路径和 `Path` 对象，读取 UTF-8 文本，返回一个 `Document` 对象组成的列表。`page_content` 保留正文，`metadata["source"]` 保存文件名；缺失文件抛出 `FileNotFoundError`。
 - 使用 `pathlib` 和 LangChain 的 `Document`，无需引入不再维护的 `langchain-community` 仅为读取 Markdown。后续按实际格式扩展文档加载器。
 - 验收：`python -m unittest tests.test_knowledge -v`；全量测试：`python -m unittest discover -v`。此步骤不调用任何 API。
+
+### 05.2 文本分块
+
+- 实现 `agentsprint/knowledge.py` 中的 `split_documents(documents, chunk_size=200, chunk_overlap=30)`。
+- 使用 `langchain_text_splitters.RecursiveCharacterTextSplitter` 的 `split_documents` 方法，输入和输出均为 `list[Document]`，保留来源元数据。默认按照字符数计量，不是 token 数；重叠长度并非对每对相邻分块都严格保证。
+- 验收：`python -m unittest tests.test_knowledge -v`，检查大小参数、长文本重叠、来源保存及空列表处理。

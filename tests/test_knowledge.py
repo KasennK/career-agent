@@ -6,7 +6,7 @@ import unittest
 
 from langchain_core.documents import Document
 
-from agentsprint.knowledge import load_documents
+from agentsprint.knowledge import load_documents, split_documents
 
 
 class DocumentLoadingTests(unittest.TestCase):
@@ -34,3 +34,19 @@ class DocumentLoadingTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             with self.assertRaises(FileNotFoundError):
                 load_documents(str(Path(directory) / "missing.md"))
+
+
+class DocumentSplittingTests(unittest.TestCase):
+    def test_split_preserves_source_and_size(self):
+        documents = [Document(page_content="ABCDEFGHIJKLMNOPQRSTUVWXYZ", metadata={"source": "demo.md"})]
+        chunks = split_documents(documents, chunk_size=10, chunk_overlap=2)
+        self.assertGreater(len(chunks), 1)
+        for chunk in chunks:
+            self.assertIsInstance(chunk, Document)
+            self.assertLessEqual(len(chunk.page_content), 10)
+            self.assertEqual(chunk.metadata["source"], "demo.md")
+        self.assertEqual(chunks[0].page_content[-2:], chunks[1].page_content[:2])
+        self.assertEqual(chunks[-1].page_content[-1], "Z")
+
+    def test_empty_documents(self):
+        self.assertEqual(split_documents([]), [])
