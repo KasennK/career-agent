@@ -98,3 +98,14 @@ python -m unittest tests.test_tools -v
 - 模拟验收：`python -m unittest tests.test_framework_agent -v`。随后执行全量测试。
 - 真实演示（需加载 `.env`，会实际请求模型）：`python -m labs.demo_framework_agent`。框架执行步数由 `recursion_limit` 限制，不等同于原生模型请求轮数。
 - 官方资料：[Agents](https://docs.langchain.com/oss/python/langchain/agents)、[LangGraph v1](https://docs.langchain.com/oss/python/releases/langgraph-v1)、[ChatDeepSeek](https://docs.langchain.com/oss/python/integrations/chat/deepseek)。
+
+## 任务 05：RAG 知识库
+
+目标：让 Career Agent 检索知识库并根据来源回答。按文档加载、分块、Embedding、向量索引与检索、Agent Tool 接入顺序逐步开发。首版使用公开可提交的虚构演示资料，不将私人简历或真实密钥加入仓库。
+
+### 05.1 文档加载
+
+- 样例：`data/demo_knowledge/agent_intern.md`（虚构岗位练习资料）。
+- 实现 `agentsprint/knowledge.py` 的 `load_documents(path)`，支持字符串路径和 `Path` 对象，读取 UTF-8 文本，返回一个 `Document` 对象组成的列表。`page_content` 保留正文，`metadata["source"]` 保存文件名；缺失文件抛出 `FileNotFoundError`。
+- 使用 `pathlib` 和 LangChain 的 `Document`，无需引入不再维护的 `langchain-community` 仅为读取 Markdown。后续按实际格式扩展文档加载器。
+- 验收：`python -m unittest tests.test_knowledge -v`；全量测试：`python -m unittest discover -v`。此步骤不调用任何 API。
