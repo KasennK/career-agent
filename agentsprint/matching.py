@@ -2,7 +2,7 @@
 
 from typing import Literal, Self
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class RequirementMatch(BaseModel):
@@ -39,3 +39,10 @@ def verify_evidence(match: RequirementMatch, jd_text: str, candidate_text: str) 
     for quote in match.candidate_quotes:
         if quote.strip() == "" or quote not in candidate_text:
             raise ValueError("候选人证据为空或不存在")
+
+
+class MatchReport(BaseModel):
+    """由多条岗位要求匹配结果组成的报告。"""
+
+    model_config = ConfigDict(extra="forbid")
+    matches: list[RequirementMatch] = Field(min_length=1)

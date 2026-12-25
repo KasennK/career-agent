@@ -160,3 +160,12 @@ python -m unittest tests.test_tools -v
 - 实现 `verify_evidence(match, jd_text, candidate_text)`：核对 `jd_quote` 非空且为 JD 原文的连续子串，核对每一条 `candidate_quotes` 非空且出现在候选人原文，而非 JD（首版使用严格的大小写及字符匹配）。引用不通过时抛出 `ValueError`，通过时正常返回 `None`。
 - 不需要证据的 `unverified` 仍须提供真实 JD 引文。此校验只能验证引用存在，不能单独证明引用支持结论或候选人自述属实。
 - 验收：`python -m unittest tests.test_matching -v`，使用固定合成资料，不向任何外部服务发送个人数据。
+
+
+### 06.3 Structured Output
+
+- `MatchReport` 封装非空的 `list[RequirementMatch]`；通过 LangChain `ToolStrategy` 指定结构化响应，返回的 Pydantic 对象位于 Agent 最终状态的 `structured_response` 字段。
+- 练习：实现 `agentsprint/framework_agent.py` 的 `build_matching_agent(model, retrieval_tool)`，仅注册传入的检索工具，不使用虚构岗位工具。调用者须传入候选人资料专用的检索工具。
+- 验收：`python -m unittest tests.test_framework_agent -v`，使用合成资料和预设模型响应，不调用真实 API。
+- 结构化输出不保证内容真实；下一步将原文证据校验接入运行流程，并在确认数据范围后使用真实资料验证。
+- 官方资料：[Structured output](https://docs.langchain.com/oss/python/langchain/structured-output)。

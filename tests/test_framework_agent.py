@@ -6,7 +6,8 @@ from langchain_core.language_models.fake_chat_models import FakeMessagesListChat
 from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.documents import Document
 
-from agentsprint.framework_agent import build_career_agent
+from agentsprint.framework_agent import build_career_agent, build_matching_agent
+from agentsprint.matching import MatchReport, RequirementMatch
 from agentsprint.knowledge import build_retrieval_tool, build_vector_store
 from tests.test_knowledge import DemoEmbeddings
 
@@ -64,3 +65,42 @@ class FrameworkAgentTests(unittest.TestCase):
         self.assertIn("Python 开发经验", tool_messages[0].content)
         self.assertIn("demo.md", tool_messages[0].content)
         self.assertEqual(messages[-1].content, "岗位要求 Python 开发经验，来源：demo.md。")
+
+
+    def test_matching_agent_returns_structured_report(self):
+        store = build_vector_store([
+            Document(page_content="Python 开发经验", metadata={"source": "candidate_demo.md"})
+        ], DemoEmbeddings())
+        retrieval_tool = build_retrieval_tool(store)
+        model = ToolCallingFakeModel(responses=[
+            AIMessage(content="", tool_calls=[{
+                "name": "search_knowledge", "args": {"query": "Python"},
+                "id": "search_1", "type": "tool_call",
+            }]),
+            AIMessage(content="", tool_calls=[{
+                "name": "MatchReport", "args": {"matches": [{
+                    "requirement": "Python",
+                    "jd_quote": "熟悉 Python 开发",
+                    "status": "supported",
+                    "candidate_quotes": ["Python 开发经验"],
+                }]},
+                "id": "report_1", "type": "tool_call",
+            }]),
+        ])
+        agent = build_matching_agent(model, retrieval_tool)
+        result = agent.invoke(
+            {"messages": [{"role": "user", "content": "JD：熟悉 Python 开发"}]},
+            config={"recursion_limit": 15},
+        )
+        report = result["structured_response"]
+        self.assertIsInstance(report, MatchReport)
+        self.assertEqual(len(report.matches), 1)
+        self.assertIsInstance(report.matches[0], RequirementMatch)
+        self.assertEqual(report.matches[0].candidate_quotes, ["Python 开发经验"])
+        tool_messages = [
+            message for message in result["messages"]
+            if isinstance(message, ToolMessage) and message.tool_call_id == "search_1"
+        ]
+        self.assertEqual(len(tool_messages), 1)
+        self.assertIn("candidate_demo.md", tool_messages[0].content)
+        self.assertIn("Python 开发经验", tool_messages[0].content)
