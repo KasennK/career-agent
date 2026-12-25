@@ -6,9 +6,11 @@ import unittest
 from unittest.mock import patch
 
 from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
+from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
-from agentsprint.knowledge import build_embeddings, load_documents, split_documents
+from agentsprint.knowledge import build_embeddings, build_vector_store, load_documents, split_documents
 
 
 class DocumentLoadingTests(unittest.TestCase):
@@ -60,3 +62,34 @@ class EmbeddingConfigurationTests(unittest.TestCase):
             embeddings = build_embeddings()
             self.assertIsInstance(embeddings, GoogleGenerativeAIEmbeddings)
             self.assertEqual(embeddings.model, "models/gemini-embedding-001")
+
+
+class DemoEmbeddings(Embeddings):
+    """仅供测试的固定二维向量，并非真实语义模型。"""
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return [self.embed_query(text) for text in texts]
+
+    def embed_query(self, text: str) -> list[float]:
+        if "Python" in text:
+            return [1.0, 0.0]
+        return [0.0, 1.0]
+
+
+class VectorStoreTests(unittest.TestCase):
+    def test_build_and_search(self):
+        chunks = [
+            Document(page_content="Python 开发经验", metadata={"source": "developer.md"}),
+            Document(page_content="烹饪和食材", metadata={"source": "cooking.md"}),
+        ]
+        store = build_vector_store(chunks, DemoEmbeddings())
+        self.assertIsInstance(store, InMemoryVectorStore)
+        results = store.similarity_search("如何学习 Python？", k=1)
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0].page_content, "Python 开发经验")
+        self.assertEqual(results[0].metadata["source"], "developer.md")
+        self.assertEqual(len(store.similarity_search("食材", k=2)), 2)
+
+    def test_empty_store(self):
+        store = build_vector_store([], DemoEmbeddings())
+        self.assertEqual(store.similarity_search("Python", k=1), [])

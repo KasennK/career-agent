@@ -122,3 +122,10 @@ python -m unittest tests.test_tools -v
 - 实现 `agentsprint/knowledge.py` 的 `build_embeddings()`，从环境变量读取这两个配置并创建模型组件；构造模型本身不发送文本。
 - `python -m unittest tests.test_knowledge -v` 测试配置，无网络调用；`python -m labs.demo_embeddings` 实际使用 Gemini API 向量化虚构演示资料与查询（需加载环境变量，可能产生费用）。
 - 后续向量存储复用同一 Embedding 模型，无需手动重复向量化。
+
+### 05.4 向量存储与语义检索
+
+- 实现 `build_vector_store(chunks, embeddings)`，创建 `InMemoryVectorStore`，使用 `add_documents` 添加文档块，再返回向量库。框架自动调用 Embedding 模型并保存正文、向量和 metadata。
+- 使用 `store.similarity_search(query, k=...)` 检索，框架自动向量化查询并基于余弦相似度排序。首版仅内存存储，关闭程序后丢失索引，不代表持久化数据库。
+- `python -m unittest tests.test_knowledge -v` 使用固定二维测试向量进行实际向量库检索，不需要 API Key，也不衡量真实语义效果。
+- `python -m labs.demo_retrieval` 使用真实 Gemini API 建索引并检索虚构演示资料（加载 `.env` 后运行，可能产生费用）。

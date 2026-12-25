@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 
 from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
+from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
@@ -43,3 +45,14 @@ def build_embeddings() -> GoogleGenerativeAIEmbeddings:
         api_key=os.environ["GOOGLE_API_KEY"]
     )
     # raise NotImplementedError("任务 05.3：请实现 build_embeddings")
+
+
+def build_vector_store(
+    chunks: list[Document], embeddings: Embeddings
+) -> InMemoryVectorStore:
+    """构建内存向量库，将文本块及其来源与 Embedding 向量一起保存。"""
+    # TODO：创建向量库，添加文档块，再返回向量库对象。
+    store = InMemoryVectorStore(embedding=embeddings)
+    store.add_documents(documents=chunks)
+    return store
+    # raise NotImplementedError("任务 05.4：请实现 build_vector_store")
