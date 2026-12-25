@@ -73,7 +73,7 @@ def build_retrieval_tool(store: InMemoryVectorStore) -> BaseTool:
     tool = create_retriever_tool(
         retriever=retriever,
         name="search_knowledge",
-        description="当用户需要查询职业要求时",
+        description="检索求职知识库中的岗位职责和技能要求，返回相关文档正文及来源。",
         document_prompt=document_prompt
     )
     return tool
