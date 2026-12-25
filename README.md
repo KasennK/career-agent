@@ -147,3 +147,16 @@ python -m unittest tests.test_tools -v
 - `supported` 表示资料支持该要求（不是独立验证能力），`partial` 表示部分支持，`unverified` 表示无法确认。原文引用及跨字段证据规则在后续步骤进行验证，Pydantic 此步仅校验结构。
 - 验收：`python -m unittest tests.test_matching -v`，不需要模型 API。测试数据为人工构造样例，并不代表真实候选人经历。
 - 后续：证据校验 → Structured Output（`create_agent` 的 `response_format`）→ 复用检索与真实 JD/候选人资料验收。私人资料不提交 Git；真实资料发送外部模型前须明确范围并脱敏。
+
+### 06.2a 匹配状态与证据一致性
+
+- 实现 `RequirementMatch.check_evidence(self)`，通过 Pydantic v2 `@model_validator(mode="after")` 验证已通过类型校验的整个对象。
+- `supported` 与 `partial` 必须至少有一条候选人证据；任何证据引用都不能是空字符串或纯空白；`unverified` 可以没有证据。违反时抛出 `ValueError`，通过时返回 `self`。
+- 此步只保证字段之间的一致性，不证明引文存在或足以支持结论；下一步校验原文。
+- 验收：`python -m unittest tests.test_matching -v`。
+
+### 06.2b 原文证据核对
+
+- 实现 `verify_evidence(match, jd_text, candidate_text)`：核对 `jd_quote` 非空且为 JD 原文的连续子串，核对每一条 `candidate_quotes` 非空且出现在候选人原文，而非 JD（首版使用严格的大小写及字符匹配）。引用不通过时抛出 `ValueError`，通过时正常返回 `None`。
+- 不需要证据的 `unverified` 仍须提供真实 JD 引文。此校验只能验证引用存在，不能单独证明引用支持结论或候选人自述属实。
+- 验收：`python -m unittest tests.test_matching -v`，使用固定合成资料，不向任何外部服务发送个人数据。
