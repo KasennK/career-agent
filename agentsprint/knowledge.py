@@ -6,6 +6,9 @@ from pathlib import Path
 from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 from langchain_core.vectorstores import InMemoryVectorStore
+from langchain_core.prompts import PromptTemplate
+from langchain_core.tools import BaseTool
+from langchain_core.tools.retriever import create_retriever_tool
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
@@ -56,3 +59,22 @@ def build_vector_store(
     store.add_documents(documents=chunks)
     return store
     # raise NotImplementedError("任务 05.4：请实现 build_vector_store")
+
+
+def build_retrieval_tool(store: InMemoryVectorStore) -> BaseTool:
+    """将已有向量库封装为 search_knowledge 工具，只接收查询字符串。"""
+    # 模型看到的工具结果必须包含来源和正文，便于引用。
+    document_prompt = PromptTemplate.from_template(
+        "来源：{source}\n正文：{page_content}")
+    # TODO：将 store 转换为检索器（k=2），创建 search_knowledge 工具并返回。
+    retriever = store.as_retriever(
+        search_kwargs={"k": 2}
+    )
+    tool = create_retriever_tool(
+        retriever=retriever,
+        name="search_knowledge",
+        description="当用户需要查询职业要求时",
+        document_prompt=document_prompt
+    )
+    return tool
+    # raise NotImplementedError("任务 05.5：请实现 build_retrieval_tool")

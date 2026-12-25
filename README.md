@@ -129,3 +129,10 @@ python -m unittest tests.test_tools -v
 - 使用 `store.similarity_search(query, k=...)` 检索，框架自动向量化查询并基于余弦相似度排序。首版仅内存存储，关闭程序后丢失索引，不代表持久化数据库。
 - `python -m unittest tests.test_knowledge -v` 使用固定二维测试向量进行实际向量库检索，不需要 API Key，也不衡量真实语义效果。
 - `python -m labs.demo_retrieval` 使用真实 Gemini API 建索引并检索虚构演示资料（加载 `.env` 后运行，可能产生费用）。
+
+### 05.5 Agentic RAG：检索工具接入
+
+- 实现 `build_retrieval_tool(store)`：使用 `store.as_retriever(search_kwargs={"k": 2})` 转换为 Retriever，再用 `create_retriever_tool` 创建工具 `search_knowledge`，通过已有 `document_prompt` 保留正文及来源。
+- `build_career_agent(model, retrieval_tool=...)` 可选接入检索工具，不传则保持原有 Agent 用法。索引在 Agent 启动时构建一次；工具只接收查询文本，不接受模型生成的路径、向量库对象或凭据。
+- `python -m unittest discover -v` 验证工具结果、来源及模拟 Agent 工具调用，不测试真实模型选择或回答质量。
+- `python -m labs.demo_agentic_rag` 在加载 `.env` 后运行真实 DeepSeek + Gemini API；使用虚构岗位练习资料，可能产生费用。

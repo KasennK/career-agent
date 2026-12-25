@@ -4,8 +4,11 @@ import unittest
 
 from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
 from langchain_core.messages import AIMessage, ToolMessage
+from langchain_core.documents import Document
 
 from agentsprint.framework_agent import build_career_agent
+from agentsprint.knowledge import build_retrieval_tool, build_vector_store
+from tests.test_knowledge import DemoEmbeddings
 
 
 class ToolCallingFakeModel(FakeMessagesListChatModel):
@@ -37,3 +40,27 @@ class FrameworkAgentTests(unittest.TestCase):
         self.assertEqual([message.tool_call_id for message in tools], ["call_1", "call_2"])
         self.assertEqual([message.content for message in tools], ["Python, RAG, FastAPI", "RAG, FastAPI"])
         self.assertEqual(messages[-1].content, "建议学习 RAG 和 FastAPI。")
+
+
+    def test_agent_retrieval_tool(self):
+        store = build_vector_store([
+            Document(page_content="Python 开发经验", metadata={"source": "demo.md"})
+        ], DemoEmbeddings())
+        retrieval_tool = build_retrieval_tool(store)
+        model = ToolCallingFakeModel(responses=[
+            AIMessage(content="", tool_calls=[{
+                "name": "search_knowledge", "args": {"query": "Python"},
+                "id": "search_1", "type": "tool_call",
+            }]),
+            AIMessage(content="岗位要求 Python 开发经验，来源：demo.md。"),
+        ])
+        agent = build_career_agent(model, retrieval_tool=retrieval_tool)
+        result = agent.invoke({"messages": [{"role": "user", "content": "岗位技能要求是什么？"}]},
+                              config={"recursion_limit": 15})
+        messages = result["messages"]
+        tool_messages = [message for message in messages if isinstance(message, ToolMessage)]
+        self.assertEqual(len(tool_messages), 1)
+        self.assertEqual(tool_messages[0].tool_call_id, "search_1")
+        self.assertIn("Python 开发经验", tool_messages[0].content)
+        self.assertIn("demo.md", tool_messages[0].content)
+        self.assertEqual(messages[-1].content, "岗位要求 Python 开发经验，来源：demo.md。")

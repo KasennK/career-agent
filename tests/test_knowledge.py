@@ -10,7 +10,7 @@ from langchain_core.embeddings import Embeddings
 from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
-from agentsprint.knowledge import build_embeddings, build_vector_store, load_documents, split_documents
+from agentsprint.knowledge import build_embeddings, build_retrieval_tool, build_vector_store, load_documents, split_documents
 
 
 class DocumentLoadingTests(unittest.TestCase):
@@ -93,3 +93,20 @@ class VectorStoreTests(unittest.TestCase):
     def test_empty_store(self):
         store = build_vector_store([], DemoEmbeddings())
         self.assertEqual(store.similarity_search("Python", k=1), [])
+
+
+class RetrievalToolTests(unittest.TestCase):
+    def test_tool_returns_top_two_with_sources(self):
+        chunks = [
+            Document(page_content="Python 开发", metadata={"source": "python.md"}),
+            Document(page_content="Python 测试", metadata={"source": "testing.md"}),
+            Document(page_content="烹饪", metadata={"source": "cooking.md"}),
+        ]
+        tool = build_retrieval_tool(build_vector_store(chunks, DemoEmbeddings()))
+        self.assertEqual(tool.name, "search_knowledge")
+        result = tool.invoke({"query": "Python"})
+        self.assertIn("Python 开发", result)
+        self.assertIn("python.md", result)
+        self.assertIn("Python 测试", result)
+        self.assertIn("testing.md", result)
+        self.assertNotIn("cooking.md", result)
