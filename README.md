@@ -169,3 +169,10 @@ python -m unittest tests.test_tools -v
 - 验收：`python -m unittest tests.test_framework_agent -v`，使用合成资料和预设模型响应，不调用真实 API。
 - 结构化输出不保证内容真实；下一步将原文证据校验接入运行流程，并在确认数据范围后使用真实资料验证。
 - 官方资料：[Structured output](https://docs.langchain.com/oss/python/langchain/structured-output)。
+
+
+### 06.4a Agent 运行与证据核对
+
+- 实现 `run_matching_agent(agent, jd_text, candidate_text)`：传入已构建的岗位匹配 Agent、JD 原文与候选人原文。通过 `agent.invoke` 发送 JD（`recursion_limit=15`），取出 `structured_response`，对 `report.matches` 的每一项执行 `verify_evidence`，全部通过后返回报告。
+- 候选人原文仅在本地进行逐字核对；检索仍由 Agent Tool 完成，调用者须保证检索语料与候选人原文一致。任何引用检查失败均抛出异常，不返回未校验报告。
+- 验收：`python -m unittest tests.test_framework_agent.MatchingWorkflowTests -v`。此步测试使用模拟 Agent 响应，不产生 API 请求；原文存在不等于语义支持或候选人能力属实。

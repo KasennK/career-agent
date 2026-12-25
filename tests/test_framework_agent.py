@@ -1,12 +1,13 @@
 """无需真实 API 的框架版求职 Agent 测试。"""
 
 import unittest
+from unittest.mock import Mock
 
 from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
 from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.documents import Document
 
-from agentsprint.framework_agent import build_career_agent, build_matching_agent
+from agentsprint.framework_agent import build_career_agent, build_matching_agent, run_matching_agent
 from agentsprint.matching import MatchReport, RequirementMatch
 from agentsprint.knowledge import build_retrieval_tool, build_vector_store
 from tests.test_knowledge import DemoEmbeddings
@@ -104,3 +105,54 @@ class FrameworkAgentTests(unittest.TestCase):
         self.assertEqual(len(tool_messages), 1)
         self.assertIn("candidate_demo.md", tool_messages[0].content)
         self.assertIn("Python 开发经验", tool_messages[0].content)
+
+
+class MatchingWorkflowTests(unittest.TestCase):
+    """验证运行入口不会直接返回未经核对的报告。"""
+
+    def setUp(self):
+        self.jd = "熟悉 Python 开发；了解 FastAPI。"
+        self.candidate = "Python 开发经验"
+        self.first = RequirementMatch(
+            requirement="Python", jd_quote="熟悉 Python 开发",
+            status="supported", candidate_quotes=["Python 开发经验"],
+        )
+        self.agent = Mock()
+
+    def test_returns_verified_report(self):
+        second = RequirementMatch(
+            requirement="FastAPI", jd_quote="了解 FastAPI",
+            status="unverified", candidate_quotes=[],
+        )
+        report = MatchReport(matches=[self.first, second])
+        self.agent.invoke.return_value = {"structured_response": report}
+        result = run_matching_agent(self.agent, self.jd, self.candidate)
+        self.assertIs(result, report)
+        self.agent.invoke.assert_called_once()
+        args, kwargs = self.agent.invoke.call_args
+        self.assertEqual(args[0]["messages"][0]["role"], "user")
+        self.assertIn(self.jd, args[0]["messages"][0]["content"])
+        self.assertNotIn(self.candidate, args[0]["messages"][0]["content"])
+        self.assertEqual(kwargs["config"]["recursion_limit"], 15)
+
+    def test_rejects_report_with_fabricated_second_quote(self):
+        second = RequirementMatch(
+            requirement="FastAPI", jd_quote="了解 FastAPI",
+            status="supported", candidate_quotes=["FastAPI 开发经验"],
+        )
+        self.agent.invoke.return_value = {
+            "structured_response": MatchReport(matches=[self.first, second])
+        }
+        with self.assertRaisesRegex(ValueError, "候选人证据"):
+            run_matching_agent(self.agent, self.jd, self.candidate)
+
+    def test_rejects_report_with_fabricated_jd_quote(self):
+        second = RequirementMatch(
+            requirement="RAG", jd_quote="精通 RAG",
+            status="unverified", candidate_quotes=[],
+        )
+        self.agent.invoke.return_value = {
+            "structured_response": MatchReport(matches=[self.first, second])
+        }
+        with self.assertRaisesRegex(ValueError, "JD 引文"):
+            run_matching_agent(self.agent, self.jd, self.candidate)

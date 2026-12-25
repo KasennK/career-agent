@@ -7,7 +7,7 @@ from langchain.agents.structured_output import ToolStrategy
 from langchain_deepseek import ChatDeepSeek
 
 from agentsprint.career_tools import get_demo_job_requirements, find_skill_gaps
-from agentsprint.matching import MatchReport
+from agentsprint.matching import MatchReport, verify_evidence
 
 
 def build_chat_model():
@@ -52,3 +52,23 @@ def build_matching_agent(model, retrieval_tool):
     return agent
     # TODO：使用 create_agent 组装模型、检索工具、系统提示词及结构化输出。
     # raise NotImplementedError("任务 06.3：请实现 build_matching_agent")
+
+
+def run_matching_agent(agent, jd_text: str, candidate_text: str) -> MatchReport:
+    """调用已构建的岗位匹配 Agent，核对全部原文引用后返回报告。
+
+    调用者须确保 Agent 的候选人检索库与 candidate_text 来自同一份资料。
+    """
+    # TODO：invoke Agent（用户消息包含 JD，recursion_limit=15）。
+    result = agent.invoke({
+        "messages": [
+            {"role": "user", "content": jd_text}
+        ]
+    }, config={"recursion_limit": 15})
+    # TODO：从最终状态取得结构化报告，逐条核对证据，再返回报告。
+    report = result["structured_response"]
+    for match in report.matches:
+        verify_evidence(match, jd_text, candidate_text)
+    return report
+    # 如果引用错误，让 verify_evidence 的异常向上传递，不返回未通过的报告。
+    # raise NotImplementedError("任务 06.4a：请实现 run_matching_agent")
