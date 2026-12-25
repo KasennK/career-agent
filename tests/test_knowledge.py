@@ -3,10 +3,12 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from langchain_core.documents import Document
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
-from agentsprint.knowledge import load_documents, split_documents
+from agentsprint.knowledge import build_embeddings, load_documents, split_documents
 
 
 class DocumentLoadingTests(unittest.TestCase):
@@ -50,3 +52,11 @@ class DocumentSplittingTests(unittest.TestCase):
 
     def test_empty_documents(self):
         self.assertEqual(split_documents([]), [])
+
+
+class EmbeddingConfigurationTests(unittest.TestCase):
+    def test_build_embeddings_from_env(self):
+        with patch.dict("os.environ", {"GOOGLE_API_KEY": "test-key", "EMBEDDING_MODEL": "models/gemini-embedding-001"}, clear=True):
+            embeddings = build_embeddings()
+            self.assertIsInstance(embeddings, GoogleGenerativeAIEmbeddings)
+            self.assertEqual(embeddings.model, "models/gemini-embedding-001")

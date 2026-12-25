@@ -1,8 +1,10 @@
 """任务 05：Career Agent 知识库。"""
 
+import os
 from pathlib import Path
 
 from langchain_core.documents import Document
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 
@@ -31,3 +33,13 @@ def split_documents(
     chunks = splitter.split_documents(documents)
     return chunks
     # raise NotImplementedError("任务 05.2：请实现 split_documents")
+
+
+def build_embeddings() -> GoogleGenerativeAIEmbeddings:
+    """从环境变量构造 Gemini 文本 Embedding 组件，不发起网络请求。"""
+    # TODO：从环境变量读取 GOOGLE_API_KEY 和 EMBEDDING_MODEL，创建并返回模型对象。
+    return GoogleGenerativeAIEmbeddings(
+        model=os.environ["EMBEDDING_MODEL"],
+        api_key=os.environ["GOOGLE_API_KEY"]
+    )
+    # raise NotImplementedError("任务 05.3：请实现 build_embeddings")

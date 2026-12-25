@@ -115,3 +115,10 @@ python -m unittest tests.test_tools -v
 - 实现 `agentsprint/knowledge.py` 中的 `split_documents(documents, chunk_size=200, chunk_overlap=30)`。
 - 使用 `langchain_text_splitters.RecursiveCharacterTextSplitter` 的 `split_documents` 方法，输入和输出均为 `list[Document]`，保留来源元数据。默认按照字符数计量，不是 token 数；重叠长度并非对每对相邻分块都严格保证。
 - 验收：`python -m unittest tests.test_knowledge -v`，检查大小参数、长文本重叠、来源保存及空列表处理。
+
+### 05.3 Embedding
+
+- 使用 `GoogleGenerativeAIEmbeddings`，将真实 Gemini API Key 配置在本地 `.env` 的 `GOOGLE_API_KEY`，并配置 `EMBEDDING_MODEL=models/gemini-embedding-001`。保留 DeepSeek 聊天模型的原配置。
+- 实现 `agentsprint/knowledge.py` 的 `build_embeddings()`，从环境变量读取这两个配置并创建模型组件；构造模型本身不发送文本。
+- `python -m unittest tests.test_knowledge -v` 测试配置，无网络调用；`python -m labs.demo_embeddings` 实际使用 Gemini API 向量化虚构演示资料与查询（需加载环境变量，可能产生费用）。
+- 后续向量存储复用同一 Embedding 模型，无需手动重复向量化。
