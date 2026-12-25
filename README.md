@@ -136,3 +136,14 @@ python -m unittest tests.test_tools -v
 - `build_career_agent(model, retrieval_tool=...)` 可选接入检索工具，不传则保持原有 Agent 用法。索引在 Agent 启动时构建一次；工具只接收查询文本，不接受模型生成的路径、向量库对象或凭据。
 - `python -m unittest discover -v` 验证工具结果、来源及模拟 Agent 工具调用，不测试真实模型选择或回答质量。
 - `python -m labs.demo_agentic_rag` 在加载 `.env` 后运行真实 DeepSeek + Gemini API；使用虚构岗位练习资料，可能产生费用。
+
+## 任务 06：证据驱动的岗位匹配与能力分析
+
+目标：分析真实 JD 和经用户确认的候选人资料，复用 Task 05 的检索工具，使用结构化输出逐条记录岗位要求、候选人证据及未确认能力。不因简历未写某项能力而认定候选人不具备该能力，不编造分数或经历。
+
+### 06.1 Pydantic 数据模型
+
+- 在 `agentsprint/matching.py` 实现 `RequirementMatch(BaseModel)` 的字段：`requirement: str`、`jd_quote: str`、`status: Literal["supported", "partial", "unverified"]`、`candidate_quotes: list[str]`。全部必填，禁止额外字段；无证据时允许空列表。
+- `supported` 表示资料支持该要求（不是独立验证能力），`partial` 表示部分支持，`unverified` 表示无法确认。原文引用及跨字段证据规则在后续步骤进行验证，Pydantic 此步仅校验结构。
+- 验收：`python -m unittest tests.test_matching -v`，不需要模型 API。测试数据为人工构造样例，并不代表真实候选人经历。
+- 后续：证据校验 → Structured Output（`create_agent` 的 `response_format`）→ 复用检索与真实 JD/候选人资料验收。私人资料不提交 Git；真实资料发送外部模型前须明确范围并脱敏。
