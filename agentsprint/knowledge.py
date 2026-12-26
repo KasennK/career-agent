@@ -61,7 +61,11 @@ def build_vector_store(
     # raise NotImplementedError("任务 05.4：请实现 build_vector_store")
 
 
-def build_retrieval_tool(store: InMemoryVectorStore) -> BaseTool:
+def build_retrieval_tool(
+    store: InMemoryVectorStore,
+    *,
+    description: str = "检索求职知识库中的岗位职责和技能要求，返回相关文档正文及来源。",
+) -> BaseTool:
     """将已有向量库封装为 search_knowledge 工具，只接收查询字符串。"""
     # 模型看到的工具结果必须包含来源和正文，便于引用。
     document_prompt = PromptTemplate.from_template(
@@ -73,7 +77,7 @@ def build_retrieval_tool(store: InMemoryVectorStore) -> BaseTool:
     tool = create_retriever_tool(
         retriever=retriever,
         name="search_knowledge",
-        description="检索求职知识库中的岗位职责和技能要求，返回相关文档正文及来源。",
+        description=description,
         document_prompt=document_prompt
     )
     return tool

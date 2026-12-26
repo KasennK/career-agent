@@ -6,3 +6,5 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .DS_Store
+# 真实候选人资料与岗位记录，仅本地使用。
+data/private/

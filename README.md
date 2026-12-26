@@ -176,3 +176,10 @@ python -m unittest tests.test_tools -v
 - 实现 `run_matching_agent(agent, jd_text, candidate_text)`：传入已构建的岗位匹配 Agent、JD 原文与候选人原文。通过 `agent.invoke` 发送 JD（`recursion_limit=15`），取出 `structured_response`，对 `report.matches` 的每一项执行 `verify_evidence`，全部通过后返回报告。
 - 候选人原文仅在本地进行逐字核对；检索仍由 Agent Tool 完成，调用者须保证检索语料与候选人原文一致。任何引用检查失败均抛出异常，不返回未校验报告。
 - 验收：`python -m unittest tests.test_framework_agent.MatchingWorkflowTests -v`。此步测试使用模拟 Agent 响应，不产生 API 请求；原文存在不等于语义支持或候选人能力属实。
+
+### 06.4b 真实资料验收入口
+
+- 将脱敏后的真实 JD 与候选人资料分别保存至 `data/private/jd.md` 和 `data/private/candidate.md`，该目录已加入 .gitignore。
+- `python -m labs.demo_matching` 只读取本地文件并检查非空，不请求 API。
+- 确认资料发送范围并加载本地环境变量后，`python -m labs.demo_matching --send-to-api` 才会调用 Gemini Embedding（候选人分块、检索查询）及 DeepSeek（JD、检索结果等交互内容），可能产生费用。可用 `--jd`、`--candidate` 指定路径。
+- 程序仅在原文校验通过后打印报告；引文存在不代表能力属实，真实匹配准确率尚待人工核对。请勿将私人报告、密钥或未经脱敏的资料提交至 Git。
